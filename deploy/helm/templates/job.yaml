@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: create-vc-creds-secret
+  namespace: cns-manager
+spec:
+  template:
+    spec:
+      serviceAccountName: cns-manager
+      containers:
+      - name: create-secrets
+        image: {{ .Values.cnsManager.ocCLIImage }} 
+        command:
+          - /bin/sh
+          - -c
+          - |
+            set -e
+            # get the secret and extract keys that end in .username and .password
+            SECRET_JSON=$(kubectl get secret vmware-vsphere-cloud-credentials -n openshift-cluster-csi-drivers -o json)
+            USER=$(echo $SECRET_JSON | jq -r '.data | to_entries[] | select(.key | endswith("username")) | .value' | base64 -d)
+            PASS=$(echo $SECRET_JSON | jq -r '.data | to_entries[] | select(.key | endswith("PASSWORD")) | .value' | base64 -d)
+
+
+            kubectl delete secret vc-creds --ignore-not-found=true | oc create secret generic vc-creds \
+              --namespace=cns-manager \
+              --from-literal=vc="{{ .Values.cnsManager.cnsManagerEndpoint }}" \
+              --from-literal=user="$USER" \
+              --from-literal=password="$PASS" 
+      restartPolicy: Never

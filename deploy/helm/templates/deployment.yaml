@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cns-manager
+  namespace: cns-manager
+  labels:
+    app: cns-manager
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cns-manager
+  template:
+    metadata:
+      labels:
+        app: cns-manager
+    spec:
+      serviceAccount: cns-manager
+      containers:
+        - name: nginx-proxy
+          image: {{ .Values.cnsManager.nginxImage }}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 100Mi
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+            - containerPort: 443
+              name: https
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+            - name: basicauth-creds
+              mountPath: /etc/nginx/basicauth_creds
+
+        #    - name: cnsmanager-tls
+          #    mountPath:	/etc/nginx/tls
+            #  readOnly: true
+        - name: swagger-ui
+          image: {{ .Values.cnsManager.swaggerImage }}
+          env:
+            - name: URL
+              value: "./swagger.yaml"
+            - name: DOM_ID
+              value: "#swagger-ui"
+            - name: SWAGGER_JSON
+              value: "/api/swagger.yaml"
+            - name: SWAGGER_JSON_URL
+              value: "./swagger.yaml"
+            - name: BASE_URL
+              value: "/ui"
+            - name: TRY_IT_OUT_ENABLED
+              value: "true"
+            - name: DEEP_LINKING
+              value: "true"
+          volumeMounts:
+            - name: swagger-api
+              mountPath: /api
+        - name: cns-manager
+          image: {{ .Values.cnsManager.cnsManagerImage }}
+          resources:
+            requests:
+              cpu: 500m
+              memory: 500Mi
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 2114
+              name: prometheus
+              protocol: TCP
+          volumeMounts:
+            - name: sv-kubeconfig
+              mountPath: /etc/sv
+            - name: vc-creds
+              mountPath: /etc/vc
+            - name: cnsmanager-config
+              mountPath: /etc/cnsmanager
+      volumes:
+        - name: sv-kubeconfig
+          secret:
+            secretName: sv-kubeconfig
+        - name: vc-creds
+          secret:
+            secretName: vc-creds
+        - name: swagger-api
+          configMap:
+            name: swagger-api
+        - name: cnsmanager-config
+          configMap:
+            name: cnsmanager-config
+        - name: nginx-conf
+          configMap:
+            name: nginx-conf
+        - name: basicauth-creds
+          secret:
+            secretName: basicauth-creds
+      #  - name: cnsmanager-tls
+       #   secret:	
+         #   secretName: cnsmanager-tls

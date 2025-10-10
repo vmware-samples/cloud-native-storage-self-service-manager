@@ -1,0 +1,5 @@
+apiVersion: v2
+name: cns-manager
+description: Helm Deployment of the cns-manager for better vsphere CSI Integration with Openshift
+type: application
+version: 0.1.0
