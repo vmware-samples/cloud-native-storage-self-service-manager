@@ -1,0 +1,32 @@
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: cns-manager-syspriv-rolebinding
+  namespace: cns-manager
+  labels:
+    app.kubernetes.io/managed-by: openshift-gitops
+    app.kubernetes.io/name: argocd-server
+    app.kubernetes.io/part-of: argocd
+subjects:
+  - kind: ServiceAccount
+    name: cns-manager
+    namespace: cns-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: vmware-vsphere-csi-driver-operator-clusterrole
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cns-manager-rolebinding
+  namespace: cns-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cns-manager
+subjects:
+  - kind: ServiceAccount
+    name: cns-manager
+    namespace: cns-manager
+---

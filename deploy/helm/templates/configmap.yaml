@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cnsmanager-config
+  namespace: cns-manager
+data:
+  config.json: |
+    { 
+      "auth-type": "basicauth",
+      "snapshot-prefixes": ["snapshot", "AstrolabeSnapshot"],
+      "auto-delete-ov": "disable",
+      "monitor-orphan-snapshots": true,
+      "auto-delete-orphan-snapshots": false,
+      "cns-manager-namespace": "cns-manager",
+      "max-volume-migration-job-workers": "10",
+      "max-volume-migration-task-workers": "10",
+      "volume-migration-job-cleanup-elapse-time-mins": "720",
+      "volume-migration-job-cleanup-interval-mins": "30",
+      "snapshot-deletion-job-cleanup-elapse-time-mins": "720",
+      "snapshot-deletion-job-cleanup-interval-mins": "30",
+      "orphan-volume-detection-interval-mins": "50",
+      "orphan-snapshot-detection-interval-mins": "60"
+    }

@@ -1,0 +1,6 @@
+cnsManager:
+  cnsManagerEndpoint: vcenter.fqdn.com
+  nginxImage: quay.io/cns_manager_helmchart/nginx-unprivileged-amd64:1.25.3
+  swaggerImage: quay.io/cns_manager_helmchart/swagger-ui:v4.12.0
+  cnsManagerImage: quay.io/cns_manager_helmchart/cns-manager:r0.3.0
+  ocCLIImage: quay.io/openshift/origin-cli:v3.11.0

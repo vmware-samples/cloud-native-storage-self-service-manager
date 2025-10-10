@@ -1,0 +1,26 @@
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: openshift-gitops-cns-manager-role
+  namespace: cns-manager
+  labels:
+    app.kubernetes.io/managed-by: openshift-gitops
+    app.kubernetes.io/name: openshift-gitops
+    app.kubernetes.io/part-of: argocd
+  annotations:
+    argocds.argoproj.io/name: openshift-gitops
+    argocds.argoproj.io/namespace: openshift-gitops
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - configmaps
+  - serviceaccounts
+  - deployments
+  - externalsecrets
+  - jobs
+  - secretstores
+  - services
+  - routes
+  verbs:
+  - '*'

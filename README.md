@@ -47,6 +47,19 @@ Example:
 ```
 * The script will output the newly generated kubeconfig in the provided output_file_name.
 
+**1.1 Deploy using helm chart:**
+* Provide the sv-kubeconfig secret using the steps from 1.
+
+* Edit the values.yaml accordingly.
+
+* Deploy the helm chart. 
+
+* Manual creation of the secret basicauth-creds  in the namespace cns-manager is needed for the vCenter connection. 
+  key: auth
+  values "username:password"
+
+* TODO: add tls to the deployment
+
 **2. Register cluster with CNS manager using kubeconfig**:
 * Invoke `/registercluster` API on CNS manager by uploading the kubeconfig file. You may also modify other input parameters for the API based on your cluster configuration.
 The API can also be invoked from command line. Here is an example:
